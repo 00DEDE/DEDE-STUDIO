@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>IAMDEDE.COM</title>
 <link rel="canonical" href="https://iamdede.com/home/" />
-<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png" />
-<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png?v=20261129" />
+<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png?v=20261129" />
+<link rel="manifest" href="/site.webmanifest?v=20261129" />
 <meta name="theme-color" content="#121212" />
 <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="stylesheet" href="/theme.css" />
 <link rel="stylesheet" href="/site-header.css" />
 <link rel="stylesheet" href="/site-footer.css" />
 <link rel="stylesheet" href="/site-bg.css" />
-<link rel="stylesheet" href="/site-marquee.css" />
+<!-- site-marquee.css removed: the home page body renders no .marquee-band
+     element, so the stylesheet was download weight for no visual effect. -->
 <link rel="stylesheet" href="/site-mobile.css" />
 <style>
   /* Per-page cursor — overrides theme.css site-wide default. */
@@ -457,6 +458,12 @@
     justify-content: center;
     background: var(--bg);
     color: var(--fg);
+    /* Own stacking context + paint containment — stops Safari from
+       repainting one sticky quote's words on top of an adjacent
+       quote's cached layer during the per-word opacity cascade.
+       `contain: paint` already clips, so no extra overflow needed. */
+    isolation: isolate;
+    contain: layout paint style;
   }
   /* The closing-credo quote is the last element in .home-work, so it
      has no cell after it to scroll it out of view. Keep it in normal
@@ -639,7 +646,7 @@
   </header>
   <script src="/site-header.js" defer></script>
   <script src="/site-bg.js" defer></script>
-  <script src="/site-marquee.js" defer></script>
+  <!-- site-marquee.js removed: no .marquee-band in the home body. -->
 
   <!-- "SCROLL" cue — fixed bottom-centre on the hero viewport. Mirrors
        the "Scroll up" invitation in the footer. Thin SVG line arrow

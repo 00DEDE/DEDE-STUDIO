@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>San Diego FC — IAMDEDE.COM</title>
 <link rel="canonical" href="https://iamdede.com/sdfc/" />
-<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png" />
-<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png?v=20261129" />
+<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png?v=20261129" />
+<link rel="manifest" href="/site.webmanifest?v=20261129" />
 <meta name="theme-color" content="#0f0e0c" />
 <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="stylesheet" href="/theme.css" />
@@ -451,7 +451,10 @@
     left: 50%;
     width: min(78vw, 1200px);
     max-height: 80vh;
-    aspect-ratio: 3 / 2;
+    /* Aspect is set per-image by the hover JS via --prev-ratio so a
+       hovered square poster (1:1) doesn't letterbox inside a 3:2 frame.
+       Default falls back to 3/2 for the Applications grid. */
+    aspect-ratio: var(--prev-ratio, 3 / 2);
     pointer-events: none;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.98);
@@ -481,6 +484,12 @@
     .lineup-grid { grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
     .lineup-cell { cursor: default; }
     .lineup-preview { display: none; }
+  }
+  /* §9 posters/hero also surface the hover preview. Show the zoom-in
+     cursor so the affordance reads the same as the Applications grid. */
+  @media (hover: hover) {
+    .section-media__posters img[data-preview],
+    .section-media > figure > img[data-preview] { cursor: zoom-in; }
   }
   @media (prefers-reduced-motion: reduce) {
     .lineup-cell__img,
@@ -668,10 +677,11 @@
     outline: 0 solid var(--accent);
     outline-offset: 0;
     transition:
-      opacity    180ms ease,
-      transform  180ms ease,
-      outline    140ms ease;
-    will-change: opacity, transform;
+      opacity    180ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform  180ms cubic-bezier(0.4, 0, 0.2, 1),
+      outline    140ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* will-change intentionally dropped — 73 promoted layers eat
+       Safari GPU memory. Let the compositor decide per hover. */
   }
   .atlas-book__thumb:hover,
   .atlas-book__thumb:focus-visible {
@@ -842,7 +852,6 @@
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-31.jpg" alt="SDFC sketch 31" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-34.jpg" alt="SDFC sketch 34" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-37.jpg" alt="SDFC sketch 37" loading="lazy" />
-        <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-38.jpg" alt="SDFC sketch 38" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-39.jpg" alt="SDFC sketch 39" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-40.jpg" alt="SDFC sketch 40" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-41.jpg" alt="SDFC sketch 41" loading="lazy" />
@@ -878,7 +887,6 @@
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-31.jpg" alt="" aria-hidden="true" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-34.jpg" alt="" aria-hidden="true" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-37.jpg" alt="" aria-hidden="true" loading="lazy" />
-        <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-38.jpg" alt="" aria-hidden="true" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-39.jpg" alt="" aria-hidden="true" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-40.jpg" alt="" aria-hidden="true" loading="lazy" />
         <img src="/ASSETS/IMAGES/SDFC/SKETCHES/web/sketch-41.jpg" alt="" aria-hidden="true" loading="lazy" />
@@ -1254,37 +1262,37 @@
 
     <div class="g-span-2 section-media">
       <figure class="media" style="aspect-ratio: 3 / 2; background: #0a0a0a;">
-        <img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/hero.jpg" alt="Soul Tide 2025 — flat lay of campaign collateral, badge, brochures and cleanup photos" />
+        <img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/hero.jpg" alt="Soul Tide 2025 — flat lay of campaign collateral, badge, brochures and cleanup photos" />
       </figure>
 
       <div class="section-media__posters section-media__posters--rhythm">
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-01.jpg" alt="Soul Tide 2025 — asset 01" loading="lazy" decoding="async" /></figure>
-        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-02.jpg" alt="Soul Tide 2025 — asset 02" loading="lazy" decoding="async" style="object-fit: cover; transform: scale(1.15) translateX(-7.5%); transform-origin: center center;" /></figure>
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-03.jpg" alt="Soul Tide 2025 — asset 03" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-01.jpg" alt="Soul Tide 2025 — asset 01" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-02.jpg" alt="Soul Tide 2025 — asset 02" loading="lazy" decoding="async" style="object-fit: cover; transform: scale(1.15) translateX(-7.5%); transform-origin: center center;" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-03.jpg" alt="Soul Tide 2025 — asset 03" loading="lazy" decoding="async" /></figure>
       </div>
 
       <figure class="media" style="aspect-ratio: 3 / 2; background: #0a0a0a;">
-        <img class="media__img" src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-06.jpg" alt="Soul Tide 2025 — in-world application 06" />
+        <img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-06.jpg" alt="Soul Tide 2025 — in-world application 06" />
       </figure>
 
       <div class="section-media__posters section-media__posters--rhythm">
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-05.jpg" alt="Soul Tide 2025 — asset 05" loading="lazy" decoding="async" /></figure>
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-06.jpg" alt="Soul Tide 2025 — asset 06" loading="lazy" decoding="async" /></figure>
-        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-07.jpg" alt="Soul Tide 2025 — asset 07" loading="lazy" decoding="async" style="object-fit: cover; object-position: left center;" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-05.jpg" alt="Soul Tide 2025 — asset 05" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-06.jpg" alt="Soul Tide 2025 — asset 06" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-07.jpg" alt="Soul Tide 2025 — asset 07" loading="lazy" decoding="async" style="object-fit: cover; object-position: left center;" /></figure>
       </div>
 
       <figure class="media" style="aspect-ratio: 3 / 2; background: #0a0a0a;">
-        <img class="media__img" src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-11.jpg" alt="Soul Tide 2025 — in-world application 11" />
+        <img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-11.jpg" alt="Soul Tide 2025 — in-world application 11" />
       </figure>
 
       <div class="section-media__posters section-media__posters--rhythm">
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-08.jpg" alt="Soul Tide 2025 — asset 08" loading="lazy" decoding="async" /></figure>
-        <figure class="media media--square"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-09.jpg" alt="Soul Tide 2025 — asset 09" loading="lazy" decoding="async" /></figure>
-        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-10.jpg" alt="Soul Tide 2025 — asset 10" loading="lazy" decoding="async" style="object-fit: cover; object-position: center 67%; transform: scale(1.15); transform-origin: center 67%;" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-08.jpg" alt="Soul Tide 2025 — asset 08" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-09.jpg" alt="Soul Tide 2025 — asset 09" loading="lazy" decoding="async" /></figure>
+        <figure class="media media--square" style="overflow: hidden;"><img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/SOUL%20TIDE/web/soultide-10.jpg" alt="Soul Tide 2025 — asset 10" loading="lazy" decoding="async" style="object-fit: cover; object-position: center 67%; transform: scale(1.15); transform-origin: center 67%;" /></figure>
       </div>
 
       <figure class="media" style="aspect-ratio: 3 / 2; background: #0a0a0a;">
-        <img class="media__img" src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-14.jpg" alt="Soul Tide 2025 — in-world application 14" />
+        <img class="media__img" data-preview src="/ASSETS/IMAGES/SDFC/APPLICATIONS/web/app-14.jpg" alt="Soul Tide 2025 — in-world application 14" />
       </figure>
     </div>
 
@@ -1379,24 +1387,28 @@
   <script>
   (function () {
     'use strict';
-    /* Hover-preview for the Applications lineup grid. On pointerenter
-       (non-touch), copies the hovered thumbnail into the fixed centered
-       preview and fades it in; pointerleave hides. */
+    /* Hover-preview — binds to the Applications §8 lineup grid AND to
+       the §9 Campaign Activation posters (each img carries
+       data-preview). On pointerenter (non-touch), copies the hovered
+       image into the fixed centered preview and fades it in;
+       pointerleave hides. */
     (function initHoverPreview() {
       var preview = document.querySelector('.lineup-preview');
       if (!preview) return;
       var previewImg = preview.querySelector('.lineup-preview__img');
       if (!previewImg) return;
-      var grid = document.querySelector('.lineup-grid');
-      if (!grid) return;
-      var imgs = grid.querySelectorAll('.lineup-cell__img');
       var hideTimer;
-      imgs.forEach(function (img) {
+      function bind(img) {
         img.addEventListener('pointerenter', function (e) {
           if (e.pointerType === 'touch') return;
           clearTimeout(hideTimer);
           if (previewImg.src !== img.src) previewImg.src = img.src;
           previewImg.alt = img.alt || '';
+          /* Match preview frame to the hovered image's natural aspect
+             so square posters don't letterbox inside a 3:2 frame. */
+          var w = img.naturalWidth  || img.width  || 3;
+          var h = img.naturalHeight || img.height || 2;
+          preview.style.setProperty('--prev-ratio', w + ' / ' + h);
           preview.classList.add('is-visible');
         });
         img.addEventListener('pointerleave', function (e) {
@@ -1405,11 +1417,10 @@
             preview.classList.remove('is-visible');
           }, 60);
         });
-      });
-      grid.addEventListener('pointerleave', function (e) {
-        if (e.pointerType === 'touch') return;
-        preview.classList.remove('is-visible');
-      });
+      }
+      /* §8 grid cells + anything marked data-preview (e.g. §9 posters). */
+      var selectors = '.lineup-grid .lineup-cell__img, img[data-preview]';
+      document.querySelectorAll(selectors).forEach(bind);
     })();
 
     /* Sliding-wall slideshow — every .slide-wall on the page runs its
@@ -1643,13 +1654,24 @@
       if (!paused) restart();
     });
 
-    for (var n = 2; n <= 4; n++) { var im = new Image(); im.src = src(n); }
-    var preloadIdx = 5;
-    var preloadTimer = setInterval(function () {
-      if (preloadIdx > TOTAL) { clearInterval(preloadTimer); return; }
-      if (paused) return;
-      var im2 = new Image(); im2.src = src(preloadIdx++);
-    }, 450);
+    /* Only prefetch a ±3 window around the current page. Loading all
+       73 full-size spreads was pinning Safari's GPU memory and causing
+       the viewer to freeze. The cache keeps recently-touched entries
+       so moving forward/backward stays instant. */
+    var preloadCache = {};
+    function preloadWindow() {
+      for (var d = -3; d <= 3; d++) {
+        var n = cur + d;
+        if (n < 1 || n > TOTAL || preloadCache[n]) continue;
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = src(n);
+        preloadCache[n] = im;
+      }
+    }
+    preloadWindow();
+    var origSetPage = setPage;
+    setPage = function (n) { origSetPage(n); preloadWindow(); };
 
     updateUI();
     restart();

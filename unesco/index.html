@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>UNESCO — IAMDEDE.COM</title>
 <link rel="canonical" href="https://iamdede.com/unesco/" />
-<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png" />
-<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png?v=20261129" />
+<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png?v=20261129" />
+<link rel="manifest" href="/site.webmanifest?v=20261129" />
 <meta name="theme-color" content="#0f0e0c" />
 <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="stylesheet" href="/theme.css" />
@@ -657,10 +657,11 @@
     outline: 0 solid var(--accent);
     outline-offset: 0;
     transition:
-      opacity    180ms ease,
-      transform  180ms ease,
-      outline    140ms ease;
-    will-change: opacity, transform;
+      opacity    180ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform  180ms cubic-bezier(0.4, 0, 0.2, 1),
+      outline    140ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* will-change intentionally dropped — 48 promoted layers eat
+       Safari GPU memory. Let the compositor decide per hover. */
   }
   .atlas-book__thumb:hover,
   .atlas-book__thumb:focus-visible {
@@ -749,6 +750,17 @@
     background: #0a0a0a;
     cursor: zoom-in;
   }
+  /* SDFC-§9-style hero inside a lineup-grid — the cell spans all
+     three columns and takes a wider aspect so it reads as the
+     anchor image for the row(s) that follow. Hover-to-enlarge
+     still applies (same .lineup-cell__img rules). */
+  .lineup-cell--hero {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+  @media (max-width: 760px) {
+    .lineup-cell--hero { aspect-ratio: 3 / 2; }
+  }
   .lineup-cell__img {
     position: absolute;
     inset: 0;
@@ -766,13 +778,15 @@
     left: 50%;
     width: min(78vw, 1200px);
     max-height: 80vh;
-    aspect-ratio: 3 / 2;
+    /* Aspect set per-image by the hover JS (--prev-ratio) so wider
+       hero cells (16:9) don't get cropped to 3:2. Default 3/2. */
+    aspect-ratio: var(--prev-ratio, 3 / 2);
     pointer-events: none;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.98);
     transition:
-      opacity 220ms ease,
-      transform 260ms cubic-bezier(.2, 0, .1, 1);
+      opacity 220ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 200;
     background: transparent;
     overflow: hidden;
@@ -1485,36 +1499,43 @@ z-index: 199;
     </div>
 
     <div class="g-span-2 section-media">
-      <!-- All 44 application-in-context photos in a 3-col Trader-Joe's-
-           style lineup grid. Hover enlarges a transient preview;
-           click latches a dismissible lightbox with ArrowLeft /
-           ArrowRight nav between images. -->
+      <!-- SDFC-§9-style rhythm: each hero (16:9, full width) anchors
+           the row(s) that follow (3-up, 3:2). Hero positions chosen
+           by the designer; hover enlarges, click latches a
+           dismissible lightbox with arrow-key nav. -->
       <div class="lineup-grid" aria-label="UNESCO identity applications in context">
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-02.jpg" alt="UNESCO identity applied in context, photo 02" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 1 — hero + 3 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-02.jpg" alt="UNESCO identity applied in context, photo 02" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-03.jpg" alt="UNESCO identity applied in context, photo 03" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-04.jpg" alt="UNESCO identity applied in context, photo 04" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-05.jpg" alt="UNESCO identity applied in context, photo 05" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-07.jpg" alt="UNESCO identity applied in context, photo 07" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 2 — hero + 2 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-07.jpg" alt="UNESCO identity applied in context, photo 07" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-08.jpg" alt="UNESCO identity applied in context, photo 08" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-09.jpg" alt="UNESCO identity applied in context, photo 09" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-12.jpg" alt="UNESCO identity applied in context, photo 12" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 3 — hero + 6 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-12.jpg" alt="UNESCO identity applied in context, photo 12" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-13.jpg" alt="UNESCO identity applied in context, photo 13" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-14.jpg" alt="UNESCO identity applied in context, photo 14" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-16.jpg" alt="UNESCO identity applied in context, photo 16" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-17.jpg" alt="UNESCO identity applied in context, photo 17" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-19.jpg" alt="UNESCO identity applied in context, photo 19" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-20.jpg" alt="UNESCO identity applied in context, photo 20" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-22.jpg" alt="UNESCO identity applied in context, photo 22" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 4 — hero + 2 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-22.jpg" alt="UNESCO identity applied in context, photo 22" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-24.jpg" alt="UNESCO identity applied in context, photo 24" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-26.jpg" alt="UNESCO identity applied in context, photo 26" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-27.jpg" alt="UNESCO identity applied in context, photo 27" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 5 — hero + 2 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-27.jpg" alt="UNESCO identity applied in context, photo 27" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-28.jpg" alt="UNESCO identity applied in context, photo 28" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-30.jpg" alt="UNESCO identity applied in context, photo 30" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-31.jpg" alt="UNESCO identity applied in context, photo 31" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 6 — hero + 3 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-31.jpg" alt="UNESCO identity applied in context, photo 31" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-32.jpg" alt="UNESCO identity applied in context, photo 32" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-33.jpg" alt="UNESCO identity applied in context, photo 33" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-34.jpg" alt="UNESCO identity applied in context, photo 34" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-35.jpg" alt="UNESCO identity applied in context, photo 35" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 7 — hero + 7 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-35.jpg" alt="UNESCO identity applied in context, photo 35" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-37.jpg" alt="UNESCO identity applied in context, photo 37" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-38.jpg" alt="UNESCO identity applied in context, photo 38" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-39.jpg" alt="UNESCO identity applied in context, photo 39" loading="lazy" decoding="async" /></figure>
@@ -1522,7 +1543,7 @@ z-index: 199;
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-41.jpg" alt="UNESCO identity applied in context, photo 41" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-42.jpg" alt="UNESCO identity applied in context, photo 42" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/UNESCO/web/apps-grid-43.jpg" alt="UNESCO identity applied in context, photo 43" loading="lazy" decoding="async" /></figure>
-            </div>
+      </div>
     </div>
 
     <!-- Shared lightbox overlay for the lineup-grid above. -->
@@ -1976,18 +1997,24 @@ z-index: 199;
       if (!paused) restart();
     });
 
-    // Preload full-size pages for snappy transitions. Opening batch
-    // is small (just the next 3 spreads) and the rest drip in slowly,
-    // so Safari isn't asked to decode 48 full-resolution JPGs in
-    // rapid succession when the section first opens. Dripping pauses
-    // while the tab is hidden or the section is scrolled offscreen.
-    for (var n = 2; n <= 4; n++) { var im = new Image(); im.src = src(n); }
-    var preloadIdx = 5;
-    var preloadTimer = setInterval(function () {
-      if (preloadIdx > TOTAL) { clearInterval(preloadTimer); return; }
-      if (paused) return;  // don't thrash when offscreen / tab hidden
-      var im2 = new Image(); im2.src = src(preloadIdx++);
-    }, 450);
+    /* Only prefetch a ±3 window around the current page. Loading all
+       48 full-size spreads at once was pinning Safari's GPU memory
+       and causing the viewer to freeze; this keeps a tight cache so
+       moving forward/backward stays instant. */
+    var preloadCache = {};
+    function preloadWindow() {
+      for (var d = -3; d <= 3; d++) {
+        var n = cur + d;
+        if (n < 1 || n > TOTAL || preloadCache[n]) continue;
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = src(n);
+        preloadCache[n] = im;
+      }
+    }
+    preloadWindow();
+    var origSetPage = setPage;
+    setPage = function (n) { origSetPage(n); preloadWindow(); };
 
     updateUI();
     restart();
@@ -2009,12 +2036,20 @@ z-index: 199;
     var imgs = Array.prototype.slice.call(grid.querySelectorAll('.lineup-cell__img'));
     var currentIdx = -1;
 
+    function setRatio(img) {
+      /* Preview frame hugs the hovered image's natural aspect so hero
+         cells (16:9) don't get cropped to a 3:2 frame. */
+      var w = img.naturalWidth  || img.width  || 3;
+      var h = img.naturalHeight || img.height || 2;
+      preview.style.setProperty('--prev-ratio', w + ' / ' + h);
+    }
     function open(idx) {
       if (idx < 0 || idx >= imgs.length) return;
       currentIdx = idx;
       var img = imgs[idx];
       if (previewImg.src !== img.src) previewImg.src = img.src;
       previewImg.alt = img.alt || '';
+      setRatio(img);
       preview.classList.add('is-open', 'is-visible');
       if (scrim) scrim.classList.add('is-open');
     }
@@ -2036,6 +2071,7 @@ z-index: 199;
         clearTimeout(hideTimer);
         if (previewImg.src !== img.src) previewImg.src = img.src;
         previewImg.alt = img.alt || '';
+        setRatio(img);
         preview.classList.add('is-visible');
       });
       img.addEventListener('pointerleave', function (e) {

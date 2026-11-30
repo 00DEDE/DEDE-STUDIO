@@ -6,9 +6,9 @@
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
 <title>The Book of Ecclesiastes — IAMDEDE.COM</title>
 <link rel="canonical" href="https://iamdede.com/ecclesiastes/" />
-<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png" />
-<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" type="image/png" sizes="96x96" href="/ASSETS/LOGO/favicon-96.png?v=20261129" />
+<link rel="apple-touch-icon" sizes="180x180" href="/ASSETS/LOGO/favicon-180.png?v=20261129" />
+<link rel="manifest" href="/site.webmanifest?v=20261129" />
 <meta name="theme-color" content="#0f0e0c" />
 <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="stylesheet" href="/theme.css" />
@@ -714,21 +714,21 @@
     width: 100%;
     display: block;
     background: #f4f2ec;                 /* soft page edge for JPG seams */
-    /* box-shadow is cheaper than filter: drop-shadow on 97 cells. */
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16),
-                0 2px 4px  rgba(0, 0, 0, 0.08);
-    /* Only transform transitions — avoid repainting shadow + filter
-       on every frame of the hover. */
-    transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* Cheap static shadow — no transition. Safari was stalling when the
+       hover animated the shadow on 97 cells simultaneously. */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    /* GPU-only transform transition. ease-in-out across the sitewide
+       standard so micro-motion matches the rest of the page. */
+    transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
     transform-origin: center center;
-    transform: translate(var(--hover-tx, 0), var(--hover-ty, 0)) scale(1);
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
     z-index: 1;
-    /* Perf: skip rendering offscreen cells entirely. The browser
-       reserves the cell's intrinsic size so the grid doesn't jump
-       as cells enter the viewport. */
+    /* Perf: skip rendering offscreen cells entirely; the intrinsic
+       size matches a real cell so scroll never flinches. */
     content-visibility: auto;
-    contain-intrinsic-size: 1px 80px;
+    contain-intrinsic-size: 1px 180px;
+    contain: layout paint style;
   }
   /* Grid cells: spreads fill the cell at natural landscape aspect;
      solos use half the cell width so their portrait height matches
@@ -741,6 +741,9 @@
     display: block;
     border: 1px solid rgba(0, 0, 0, 0.2);
     box-sizing: border-box;
+    /* Don't let the <img> intercept pointer events — hover target is
+       the <figure> only, so Safari doesn't walk the tree twice. */
+    pointer-events: none;
   }
   .book-page--solo { width: 50%; }
   /* Same border treatment on the hover preview image. */
@@ -748,25 +751,11 @@
     border: 1px solid rgba(0, 0, 0, 0.2);
     box-sizing: border-box;
   }
-  /* Soft spine gradient down the middle of each interior spread —
-     skipped on the first and last cells so the book opens and closes
-     cleanly. */
-  .book-grid > .book-page:not(:first-child):not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 0; bottom: 0;
-    left: 50%;
-    width: 6%;
-    transform: translateX(-50%);
-    background: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0)     0%,
-      rgba(0, 0, 0, 0.14) 50%,
-      rgba(0, 0, 0, 0)   100%
-    );
-    pointer-events: none;
-    z-index: 2;
-  }
+  /* Soft spine gradient down the middle of each interior spread.
+     On the full grid it costs a paint per cell per scroll frame,
+     which was the biggest single Safari stall. Keep it only on the
+     sticky preview; the thumbnails can lose it without missing the
+     book feel. */
   /* Hover preview — sits below the "The Complete Layout" label.
      Hidden until JS adds .is-active. Spreads render at full column
      width; single pages (cover + back cover) shrink to 30% so the
@@ -812,13 +801,12 @@
   }
   .book-preview.is-spread::after { opacity: 1; }
 
-  /* Subtle in-place hover cue on grid cells — small lift + deeper shadow. */
+  /* Hover cue — translate only (no shadow re-paint). The fixed static
+     shadow above keeps the depth cue; the lift communicates focus. */
   @media (hover: hover) {
     .book-page:hover {
-      transform: translateY(-2px);
+      transform: translate3d(0, -2px, 0);
       z-index: 5;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28),
-                  0 3px 6px  rgba(0, 0, 0, 0.14);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -2242,10 +2230,28 @@ z-index: 199;
         preview.classList.toggle('is-spread', !isSolo);
       }
 
-      cells.forEach(function (cell, i) {
-        cell.addEventListener('pointerenter', function () { showCell(i); });
-        cell.addEventListener('click',        function () { showCell(i); });
-      });
+      /* One delegated listener on the grid — avoids attaching 97
+         individual pointerenter + click handlers (the main source of
+         Safari's hover lag on this section). */
+      var grid = document.querySelector('.book-grid');
+      if (grid) {
+        var cellIndex = new WeakMap();
+        cells.forEach(function (cell, i) { cellIndex.set(cell, i); });
+        var hovered = -1;
+        grid.addEventListener('pointerover', function (e) {
+          var cell = e.target.closest('.book-page');
+          if (!cell || !cellIndex.has(cell)) return;
+          var i = cellIndex.get(cell);
+          if (i === hovered) return;
+          hovered = i;
+          showCell(i);
+        });
+        grid.addEventListener('click', function (e) {
+          var cell = e.target.closest('.book-page');
+          if (!cell || !cellIndex.has(cell)) return;
+          showCell(cellIndex.get(cell));
+        });
+      }
 
       /* Scroll-to-scrub inside the preview (mobile mainly, but it
          works everywhere). Vertical swipe / wheel advances pages;
