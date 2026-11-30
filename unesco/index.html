@@ -935,7 +935,7 @@ z-index: 199;
        the /work/ cell view-transition. -->
   <section class="unesco__hero unesco__grid" aria-label="UNESCO cover">
     <div class="g-span-1 unesco__hero-title">
-      <span class="intro__eyebrow">Case Study · 001</span>
+      <span class="intro__eyebrow">Case Study · 01</span>
       <h1 class="intro__title">UNESCO</h1>
     </div>
     <div class="unesco__hero-media g-span-2">
@@ -1566,12 +1566,12 @@ z-index: 199;
     <a class="pager__link pager__link--prev" href="/memoirs/">
       <span class="pager__label"><span class="pager__arrow" aria-hidden="true">←</span> Previous</span>
       <span class="pager__title">Memoirs</span>
-      <span class="pager__sub">Case Study · 005</span>
+      <span class="pager__sub">Case Study · 05</span>
     </a>
     <a class="pager__link pager__link--next" href="/sdfc/">
       <span class="pager__label">Next <span class="pager__arrow" aria-hidden="true">→</span></span>
       <span class="pager__title">San Diego FC</span>
-      <span class="pager__sub">Case Study · 002</span>
+      <span class="pager__sub">Case Study · 02</span>
     </a>
   </nav>
 
@@ -1830,13 +1830,21 @@ z-index: 199;
     var activeEl  = layerA;
     var pendingEl = layerB;
 
+    // Guard rapid page flips: each setPage call bumps swapToken; stale
+    // onload handlers from older calls see a different token and bail,
+    // so Safari doesn't try to swap in an image that's already obsolete
+    // (which was leaving dangling decoded bitmaps and crashing the tab).
+    var swapToken = 0;
     function setPage(n) {
       n = clamp(n);
       if (n === cur) { updateUI(); return; }
       cur = n;
+      var token = ++swapToken;
       var newImgEl = pendingEl;
+      newImgEl.onload = null;
       newImgEl.src = src(n);
       var swap = function () {
+        if (token !== swapToken) return;
         newImgEl.classList.add('is-active');
         activeEl.classList.remove('is-active');
         var tmp = activeEl;
@@ -1993,10 +2001,11 @@ z-index: 199;
       if (!paused) restart();
     });
 
-    /* Only prefetch a ±3 window around the current page. Loading all
-       48 full-size spreads at once was pinning Safari's GPU memory
-       and causing the viewer to freeze; this keeps a tight cache so
-       moving forward/backward stays instant. */
+    /* Only prefetch a ±3 window around the current page and EVICT
+       anything further out. Without eviction, jumping around the
+       timeline accumulated decoded bitmaps in memory until Safari
+       killed the tab (crash to black). Clearing the Image .src
+       releases its decoded data for the GC to collect. */
     var preloadCache = {};
     function preloadWindow() {
       for (var d = -3; d <= 3; d++) {
@@ -2007,6 +2016,13 @@ z-index: 199;
         im.src = src(n);
         preloadCache[n] = im;
       }
+      Object.keys(preloadCache).forEach(function (k) {
+        var pn = parseInt(k, 10);
+        if (Math.abs(pn - cur) > 3) {
+          try { preloadCache[k].src = ''; } catch (e) {}
+          delete preloadCache[k];
+        }
+      });
     }
     preloadWindow();
     var origSetPage = setPage;

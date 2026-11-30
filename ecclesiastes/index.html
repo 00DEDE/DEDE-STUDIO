@@ -732,25 +732,16 @@
   }
   /* Grid cells: spreads fill the cell at natural landscape aspect;
      solos use half the cell width so their portrait height matches
-     a spread's height (0.5 × 1.714 == 1 × 0.857). Thin 1px / 40%
-     grey border sits on the page image itself (not the cell) so
-     mostly-white pages still read against the white page bg. */
+     a spread's height (0.5 × 1.714 == 1 × 0.857). */
   .book-page img {
     width: 100%;
     height: auto;
     display: block;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    box-sizing: border-box;
     /* Don't let the <img> intercept pointer events — hover target is
        the <figure> only, so Safari doesn't walk the tree twice. */
     pointer-events: none;
   }
   .book-page--solo { width: 50%; }
-  /* Same border treatment on the hover preview image. */
-  .book-preview__img {
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    box-sizing: border-box;
-  }
   /* Soft spine gradient down the middle of each interior spread.
      On the full grid it costs a paint per cell per scroll frame,
      which was the biggest single Safari stall. Keep it only on the
@@ -1073,7 +1064,7 @@
      Full Lineup pattern. */
   .lineup-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.6rem;
     width: 100%;
   }
@@ -1088,6 +1079,16 @@
     contain-intrinsic-size: 0 clamp(180px, 20vw, 320px);
     background: #0a0a0a;
     cursor: zoom-in;
+  }
+  /* 1:2 rhythm — a full-width hero anchors each chunk, with two
+     half-width followers below it. Mirrors the SDFC/UNESCO pattern
+     but scoped to a 2-col grid (so 1 hero + 2 followers fill it). */
+  .lineup-cell--hero {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+  @media (max-width: 760px) {
+    .lineup-cell--hero { aspect-ratio: 3 / 2; }
   }
   .lineup-cell__img {
     position: absolute;
@@ -1238,7 +1239,7 @@ z-index: 199;
        the /work/ cell view-transition. -->
   <section class="unesco__hero unesco__grid" aria-label="Ecclesiastes cover">
     <div class="g-span-1 unesco__hero-title">
-      <span class="intro__eyebrow">Case Study · 003</span>
+      <span class="intro__eyebrow">Case Study · 03</span>
       <h1 class="intro__title">The<br>Book of <span class="decipher" id="hero-decipher" aria-label="Ecclesiastes"></span></h1>
     </div>
     <div class="unesco__hero-media g-span-2">
@@ -1996,31 +1997,40 @@ z-index: 199;
 
     <div class="g-span-2 section-media">
       <div class="lineup-grid" aria-label="Final deliverable gallery">
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-01.jpg" alt="Ecclesiastes final deliverable, photo 01" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 1 — hero 01 + followers 03, 05 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-01.jpg" alt="Ecclesiastes final deliverable, photo 01" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-03.jpg" alt="Ecclesiastes final deliverable, photo 03" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-04.jpg" alt="Ecclesiastes final deliverable, photo 04" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-05.jpg" alt="Ecclesiastes final deliverable, photo 05" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-07.jpg" alt="Ecclesiastes final deliverable, photo 07" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 2 — hero 04 + followers 08, 09 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-04.jpg" alt="Ecclesiastes final deliverable, photo 04" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-08.jpg" alt="Ecclesiastes final deliverable, photo 08" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-09.jpg" alt="Ecclesiastes final deliverable, photo 09" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-10.jpg" alt="Ecclesiastes final deliverable, photo 10" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 3 — hero 07 + followers 11, 12 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-07.jpg" alt="Ecclesiastes final deliverable, photo 07" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-11.jpg" alt="Ecclesiastes final deliverable, photo 11" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-12.jpg" alt="Ecclesiastes final deliverable, photo 12" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-13.jpg" alt="Ecclesiastes final deliverable, photo 13" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 4 — hero 10 + followers 14, 15 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-10.jpg" alt="Ecclesiastes final deliverable, photo 10" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-14.jpg" alt="Ecclesiastes final deliverable, photo 14" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-15.jpg" alt="Ecclesiastes final deliverable, photo 15" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-16.jpg" alt="Ecclesiastes final deliverable, photo 16" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 5 — hero 13 + followers 17, 18 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-13.jpg" alt="Ecclesiastes final deliverable, photo 13" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-17.jpg" alt="Ecclesiastes final deliverable, photo 17" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-18.jpg" alt="Ecclesiastes final deliverable, photo 18" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 6 — hero 16 + followers 19, 21 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-16.jpg" alt="Ecclesiastes final deliverable, photo 16" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-19.jpg" alt="Ecclesiastes final deliverable, photo 19" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-20.jpg" alt="Ecclesiastes final deliverable, photo 20" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-21.jpg" alt="Ecclesiastes final deliverable, photo 21" loading="lazy" decoding="async" /></figure>
+        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-21.jpg?v=20261129r" alt="Ecclesiastes final deliverable, photo 21" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 7 — hero 20 + followers 22, 23 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-20.jpg" alt="Ecclesiastes final deliverable, photo 20" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-22.jpg" alt="Ecclesiastes final deliverable, photo 22" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-23.jpg" alt="Ecclesiastes final deliverable, photo 23" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-24.jpg" alt="Ecclesiastes final deliverable, photo 24" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 8 — hero 24 + followers 25, 26 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-24.jpg" alt="Ecclesiastes final deliverable, photo 24" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-25.jpg" alt="Ecclesiastes final deliverable, photo 25" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-26.jpg" alt="Ecclesiastes final deliverable, photo 26" loading="lazy" decoding="async" /></figure>
-        <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-27.jpg" alt="Ecclesiastes final deliverable, photo 27" loading="lazy" decoding="async" /></figure>
+        <!-- Chunk 9 — hero 27 + followers 28, 29 -->
+        <figure class="lineup-cell lineup-cell--hero"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-27.jpg" alt="Ecclesiastes final deliverable, photo 27" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-28.jpg" alt="Ecclesiastes final deliverable, photo 28" loading="lazy" decoding="async" /></figure>
         <figure class="lineup-cell"><img class="lineup-cell__img" src="/ASSETS/IMAGES/ECCLESIASTES/web/ecc-final-29.jpg" alt="Ecclesiastes final deliverable, photo 29" loading="lazy" decoding="async" /></figure>
       </div>
@@ -2046,12 +2056,12 @@ z-index: 199;
     <a class="pager__link pager__link--prev" href="/sdfc/">
       <span class="pager__label"><span class="pager__arrow" aria-hidden="true">←</span> Previous</span>
       <span class="pager__title">San Diego FC</span>
-      <span class="pager__sub">Case Study · 002</span>
+      <span class="pager__sub">Case Study · 02</span>
     </a>
     <a class="pager__link pager__link--next" href="/trader-joes/">
       <span class="pager__label">Next <span class="pager__arrow" aria-hidden="true">→</span></span>
       <span class="pager__title">Trader Joe’s</span>
-      <span class="pager__sub">Case Study · 004</span>
+      <span class="pager__sub">Case Study · 04</span>
     </a>
   </nav>
 
