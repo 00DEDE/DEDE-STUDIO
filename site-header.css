@@ -112,9 +112,9 @@ body:has(.site-header) {
   justify-self: stretch;
   display: flex;
   justify-content: center;
-  gap: clamp(2.25rem, 4.5vw, 4.5rem);
+  gap: clamp(1.35rem, 2.7vw, 2.7rem);
   align-items: center;
-  padding: clamp(0.6rem, 1.3vw, 1rem) 0;
+  padding: clamp(0.36rem, 0.78vw, 0.6rem) 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   counter-reset: nav;
@@ -154,12 +154,12 @@ body:has(.site-header) {
   counter-increment: nav;
   position: relative;
   display: inline-block;
-  padding: 0.35rem 0 0.4rem;
+  padding: 0.21rem 0 0.24rem;
   font-family: "ABC Oracle", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   color: var(--fg);
   text-decoration: none;
   font-weight: 400;
-  font-size: 0.92rem;
+  font-size: 0.55rem;
   letter-spacing: 0.015em;
   text-transform: none;
   opacity: 0.78;
@@ -172,9 +172,9 @@ body:has(.site-header) {
 .site-header__nav a::before {
   content: counter(nav, decimal-leading-zero);
   position: absolute;
-  top: -0.65rem;
+  top: -0.4rem;
   left: -0.05em;
-  font-size: 0.5rem;
+  font-size: 0.3rem;
   font-weight: 400;
   letter-spacing: 0.22em;
   color: #43dede;
